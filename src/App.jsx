@@ -4,7 +4,7 @@ import { createClient } from "@supabase/supabase-js";
 // ── Numéro de version — à incrémenter à chaque mise à jour déployée.
 // Permet de vérifier en un coup d'œil (Réglages) que tous les téléphones
 // de l'équipe tournent bien sur la même version après un déploiement.
-const APP_VERSION = "2026.08.15-126";
+const APP_VERSION = "2026.08.15-127";
 
 // ── Bandeau "Nouveautés" — indépendant d'APP_VERSION (qui change à chaque
 // correctif). Cette version-ci n'avance que lorsqu'il y a un vrai lot de
@@ -10785,6 +10785,57 @@ function RassCard({ P, mono, sans, disp, rassLog, sec, target, onOpen, onDelete 
   );
 }
 
+// ── Rappel de départ RCP : carte compacte non bloquante (MCE + électrodes), s'efface seule ──
+function RappelDepart({ P, mono, sans, onFait, onSchema, onClose }) {
+  const [phase, setPhase] = useState("full");
+  const [w, setW] = useState(100);
+  useEffect(() => {
+    if (phase === "full") {
+      setW(100);
+      const r = setTimeout(() => setW(0), 60);
+      const t = setTimeout(() => setPhase("chip"), 20000);
+      return () => { clearTimeout(r); clearTimeout(t); };
+    }
+    const t = setTimeout(onClose, 40000);
+    return () => clearTimeout(t);
+  }, [phase]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (phase === "chip") {
+    return (
+      <div role="button" onClick={() => setPhase("full")}
+        style={{ background:P.greenSoft, border:`1.5px solid ${P.green}`, borderRadius:99, padding:"7px 12px", marginBottom:10, cursor:"pointer",
+          display:"flex", alignItems:"center", gap:8, fontFamily:sans, fontSize:11.5, fontWeight:800, color:P.greenText }}>
+        <span>🫀 Rappel : MCE + électrodes</span>
+        <span style={{ marginLeft:"auto", display:"flex", gap:12, fontFamily:mono, fontSize:12 }}>
+          <span onClick={e => { e.stopPropagation(); onFait(); }} aria-label="Fait">✓</span>
+          <span onClick={e => { e.stopPropagation(); onClose(); }} aria-label="Fermer le rappel">×</span>
+        </span>
+      </div>
+    );
+  }
+  const li = { margin:0, fontSize:12, lineHeight:1.35, fontWeight:700, color:P.text };
+  const sub = { color:P.textSoft, fontWeight:600 };
+  return (
+    <div style={{ background:P.surface, border:`1.5px solid ${P.green}`, borderRadius:14, padding:"9px 11px", marginBottom:10, fontFamily:sans,
+      boxShadow:"0 4px 14px rgba(0,0,0,0.14)" }}>
+      <div style={{ display:"flex", alignItems:"center", gap:8 }}>
+        <span style={{ fontFamily:mono, fontSize:12, fontWeight:800, letterSpacing:"0.06em", textTransform:"uppercase", color:P.greenText }}>🫀 Rappel de départ</span>
+        <button onClick={onClose} aria-label="Fermer le rappel" style={{ marginLeft:"auto", background:"transparent", border:"none", color:P.textSoft, fontSize:18, cursor:"pointer", padding:"0 2px", lineHeight:1 }}>×</button>
+      </div>
+      <div style={{ display:"grid", gap:3, marginTop:6 }}>
+        <p style={li}>❤️ MCE <span style={sub}>· 100–120/min · 5–6 cm · relâchement complet · interruptions &lt; 10 s · relais 2 min</span></p>
+        <p style={li}>🔌 Électrodes <span style={sub}>· posées avant l'analyse (femme : sous le sein G)</span></p>
+      </div>
+      <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:6, marginTop:8 }}>
+        <button onClick={onSchema} style={{ borderRadius:10, padding:8, fontSize:12, fontWeight:800, fontFamily:sans, cursor:"pointer", border:`1.5px solid ${P.border}`, background:P.surface, color:P.text }}>Schéma ›</button>
+        <button onClick={onFait} style={{ borderRadius:10, padding:8, fontSize:12, fontWeight:800, fontFamily:sans, cursor:"pointer", border:`1.5px solid ${P.green}`, background:P.green, color:"#fff" }}>✓ Fait</button>
+      </div>
+      <div style={{ height:3, borderRadius:9, background:P.border, marginTop:8, overflow:"hidden" }}>
+        <div style={{ height:"100%", width:`${w}%`, background:P.green, transition: w === 0 ? "width 20s linear" : "none" }} />
+      </div>
+    </div>
+  );
+}
+
 function PostRacsPage({ P, mono, sans, disp, sec, roscEvt, events, racs, hemoList, etco2List, suspectedAd,
   orient, onOrient, tc, onTc, mesures, vasoLog, onSaveMesure, onDeleteMesure, dest, onDest, onBack, onRecidive, renderBody, enCours, onEcg, onFast, onCause, onTransmission,
   pamTarget, fcSub, glyLo, orientOptions, subtitle, soinsSub, remMin, onRemMin, neuroLog, onSaveNeuro, onDeleteNeuro, ventLog, onEditMesure, setEvents, onReport, rassLog, onSaveRass, onDeleteRass, curarise, ped }) {
@@ -11778,6 +11829,7 @@ function App() {
   const [modalRythme, setModalRythme] = useState(false);
   const [modalVvp,    setModalVvp]    = useState(false);
   const [modalElectrodes, setModalElectrodes] = useState(false);
+  const [rappelDep, setRappelDep] = useState(false);
   const [modalRacs,   setModalRacs]   = useState(false);
   const [modalChoc,   setModalChoc]   = useState(false);
   const [modalEcg,    setModalEcg]    = useState(false);
@@ -11836,7 +11888,7 @@ function App() {
     setRunning(true);
     setStarted(true);
     setEvents([{ id:"start", label:"Début RCP médicalisée", icon:"🫀", time:lf, sec:0 }]);
-    setModalElectrodes(true);
+    setRappelDep(true);
   };
 
   // Alarme sonore quand un rappel Cordarone apparaît (après 3ᵉ / 5ᵉ choc cumulé)
@@ -12347,7 +12399,7 @@ function App() {
     setVliUnlocked(false); setModalVliTransition(false);
     clearSession("acr_adulte_");
     setModalCord(false); setModalDeces(false); setModalIot(false); setModalFast(false);
-    setModalRythme(false); setModalVvp(false); setModalElectrodes(false); setModalRacs(false); setModalChoc(false); setModalEcg(false); setModalRegul(false);
+    setModalRythme(false); setModalVvp(false); setModalElectrodes(false); setRappelDep(false); setModalRacs(false); setModalChoc(false); setModalEcg(false); setModalRegul(false);
     setJoules("200"); setEcgText(""); setRegulText(""); setRegulDest(""); setOmlTxt(""); setDecesRemisA("");
     setRacs({ fr:"", volume:"", pep:"", sat:"", fio2:"", capno:"", hypnovelV:"", sufentaV:"", curare:"", autresDrogues:"", tas:"", tad:"", fc:"", tempRacs:"", noradrV:"", dobut:"", autresHemo:"", remplissages:[] });
     setActiveTab("actions");
@@ -15931,6 +15983,13 @@ function App() {
           />
         )}
 
+        {started && rappelDep && !isVLI && (
+          <RappelDepart P={P} mono={mono} sans={sans}
+            onFait={() => { addEvent("electrodes", "Vérifications de départ : efficacité MCE + pose des électrodes", "✓"); setRappelDep(false); }}
+            onSchema={() => { setRappelDep(false); setModalElectrodes(true); }}
+            onClose={() => setRappelDep(false)} />
+        )}
+
         {/* Compteur chocs cumulés + rappel Cordarone */}
         {(() => {
           const chocsSmur = events.filter(e => e.id === "choc").length;
@@ -17852,7 +17911,7 @@ function App() {
       )}
 
       {/* ── Tour guidé du module — une fois, une fois l'écran actif atteint ── */}
-      {started && !isVLI && !modalElectrodes && !tourModDone && (() => {
+      {started && !isVLI && !modalElectrodes && !rappelDep && !tourModDone && (() => {
         const steps = [
           { ref: tourModRefVoice, title: "🎙️ Commande vocale", desc: "Dis \"Alpha\" suivi d'une commande pour logger un geste sans lâcher tes mains — \"Alpha, adrénaline\" par exemple." },
           { ref: tourModRefTeam, title: "👥 Mode équipe", desc: "Synchronise la prise en charge entre plusieurs téléphones en temps réel — crée ou rejoins une session avec un code à 6 caractères." },
