@@ -1,10 +1,11 @@
 import React, { useState, useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import { createClient } from "@supabase/supabase-js";
 
 // ── Numéro de version — à incrémenter à chaque mise à jour déployée.
 // Permet de vérifier en un coup d'œil (Réglages) que tous les téléphones
 // de l'équipe tournent bien sur la même version après un déploiement.
-const APP_VERSION = "2026.08.15-130";
+const APP_VERSION = "2026.08.15-131";
 
 // ── Bandeau "Nouveautés" — indépendant d'APP_VERSION (qui change à chaque
 // correctif). Cette version-ci n'avance que lorsqu'il y a un vrai lot de
@@ -9806,7 +9807,15 @@ const sedPerHour = (rate, dil) => {
 };
 const sedFmt = (n, d = 2) => (n == null ? "—" : String(Math.round(n * Math.pow(10, d)) / Math.pow(10, d)).replace(".", ","));
 
-function SedSheet({ P, mono, sans, disp, kind, title, unit, initial, steps, stepUnit, dilPreview, onSave, onClose, onReset, footer }) {
+// Rend les feuilles/modales directement dans <body> : sur iOS, un élément position:fixed
+// placé dans une zone qui défile (page Soins post-RACS) reste coincé dans cette zone et
+// se retrouve masqué par les barres fixes (en-tête, bandeau « Dernier »).
+function Portal({ children }) {
+  return typeof document !== "undefined" ? createPortal(children, document.body) : children;
+}
+
+function SedSheet(props) { return <Portal><SedSheetInner {...props} /></Portal>; }
+function SedSheetInner({ P, mono, sans, disp, kind, title, unit, initial, steps, stepUnit, dilPreview, onSave, onClose, onReset, footer }) {
   // kind : "debit" | "bolus" | "dil"
   const [val, setVal] = useState(initial?.val ?? "");
   const [val2, setVal2] = useState(initial?.val2 ?? "");
@@ -10386,7 +10395,8 @@ const MES_FIELDS = [
   ["Ventilation",   [["sat","SpO₂","%"],["capno","EtCO₂","mmHg"],["fio2","FiO₂","%"]]],
   ["Autres",        [["temp","T°","°C"],["gly","Glycémie","g/L"]]],
 ];
-function MesureSheet({ P, mono, sans, disp, prefill, tc, pamTarget, onSave, onClose, initial, only }) {
+function MesureSheet(props) { return <Portal><MesureSheetInner {...props} /></Portal>; }
+function MesureSheetInner({ P, mono, sans, disp, prefill, tc, pamTarget, onSave, onClose, initial, only }) {
   const [vals, setVals] = useState(() => { const v = {}; if (initial) MES_KEYS.forEach(k => { if (mesHas(initial[k])) v[k] = String(initial[k]); }); return v; });
   const [active, setActive] = useState(only ? only[0] : "pad");
   const [time, setTime] = useState(initial?.time || getNow());
@@ -10532,7 +10542,8 @@ function doEditMesure(o) {
 }
 
 // Réévaluation neurologique horodatée : Glasgow + pupilles
-function NeuroSheet({ P, mono, sans, disp, prefill, onSave, onClose, pupOnly }) {
+function NeuroSheet(props) { return <Portal><NeuroSheetInner {...props} /></Portal>; }
+function NeuroSheetInner({ P, mono, sans, disp, prefill, onSave, onClose, pupOnly }) {
   const [gcs, setGcs] = useState(prefill?.glasgow ? String(prefill.glasgow) : "");
   const [pup, setPup] = useState(prefill?.pupilles || "");
   const [time, setTime] = useState(getNow());
@@ -10643,7 +10654,8 @@ const RASS_LEVELS = [
 ];
 const rassFmt = n => (n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : "0");
 
-function RassSheet({ P, mono, sans, disp, ped, curarise, target, onTarget, onSave, onClose }) {
+function RassSheet(props) { return <Portal><RassSheetInner {...props} /></Portal>; }
+function RassSheetInner({ P, mono, sans, disp, ped, curarise, target, onTarget, onSave, onClose }) {
   const [lvl, setLvl] = useState(null);
   const [time, setTime] = useState(getNow());
   const [force, setForce] = useState(false);
