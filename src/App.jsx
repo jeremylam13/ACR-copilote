@@ -4,7 +4,7 @@ import { createClient } from "@supabase/supabase-js";
 // ── Numéro de version — à incrémenter à chaque mise à jour déployée.
 // Permet de vérifier en un coup d'œil (Réglages) que tous les téléphones
 // de l'équipe tournent bien sur la même version après un déploiement.
-const APP_VERSION = "2026.08.15-127";
+const APP_VERSION = "2026.08.15-128";
 
 // ── Bandeau "Nouveautés" — indépendant d'APP_VERSION (qui change à chaque
 // correctif). Cette version-ci n'avance que lorsqu'il y a un vrai lot de
@@ -10786,6 +10786,190 @@ function RassCard({ P, mono, sans, disp, rassLog, sec, target, onOpen, onDelete 
 }
 
 // ── Rappel de départ RCP : carte compacte non bloquante (MCE + électrodes), s'efface seule ──
+// ── 📚 APPRENDRE — contenu fixe : fiche « ACR adulte · SAU / SMUR » ─────────
+// Texte repris tel quel de la fiche « Fiches thérapeutiques » (application Aubagne).
+const APPRENDRE_ADULTE = {"sections": [{"title": "Algorithme", "sub": "Que faire, dans l'ordre", "cards": [{"id": "t0", "step": "T0", "title": "Reconnaître et débuter la RCP", "key": "Inconscient, pas de respiration normale : RCP, défibrillateur, scope", "note": "", "rows": [["Reconnaître", "**Inconscient et ne respire pas, ou respiration anormale (gasp).**\nAppeler du renfort, le chariot de réanimation et le défibrillateur."], ["Compressions", "**100 à 120 par minute, profondeur de 5 à 6 cm, relâchement complet**, **interruptions les plus courtes possible (moins de 5 s)**.\nRatio 30:2 tant que les voies aériennes ne sont pas sécurisées."], ["Planche à masser", "Si les compressions manuelles sont difficiles (escaliers, évacuation à l'échelle, VSAV en mouvement). **Ne pas retarder la défibrillation.**"], ["Électrodes", "Poursuivre la RCP pendant la pose.\nLes patchs servent aussi de scope. **Vérifier leur bonne adhérence.**\nPosition antéro-latérale : électrode latérale juste sous l'aisselle, sur la ligne axillaire moyenne.\nStimulateur ou défibrillateur implanté : électrode à plus de 8 cm du boîtier."], ["Monitorage", "Scope, SpO₂, capnographie dès que possible. Rythme et pouls toutes les 2 min."], ["Accès", "**Voie veineuse d'abord.**\nVoie intra-osseuse si la voie veineuse échoue après 2 tentatives."]]}, {"id": "fv1", "step": "C1", "title": "Choc le plus rapidement possible", "key": "Biphasique ≥ 150 J, puis RCP 2 min sans attendre", "note": "Après 2 min de RCP : rythme toujours choquable", "rows": [["Choc", "Le plus rapidement possible avec poursuite des compressions pendant la charge du défibrillateur.\n**Charger le défibrillateur par anticipation**, pendant les compressions. Connaître son matériel : savoir annuler la charge si le choc n'est pas délivré.\nUne FV de toute amplitude, même fine, se choque. **Doute devant une FV à petite maille : défibriller.**\nBiphasique : au moins 150 J."], ["Sécurité", "Masque ou lunettes à oxygène à plus d'1 m du thorax.\nNe jamais défibriller pendant des compressions manuelles."], ["Ensuite", "Reprise immédiate des compressions pendant 2 min, sans vérifier le pouls."], ["Chocs en série (cas particulier)", "**Jusqu'à 3 chocs d'affilée** pour une FV ou TV sans pouls découverte alors que les patchs étaient posés par anticipation (infarctus notamment), tant que la FV persiste.\nArrêt vu et monitoré, défibrillateur immédiatement disponible.\nIls comptent pour le 1er choc dans le calendrier des médicaments."]]}, {"id": "fv2", "step": "C2", "title": "2e choc", "key": "Augmenter l'énergie si possible, puis RCP 2 min", "note": "Après 2 min de RCP : rythme toujours choquable", "rows": [["Choc", "Même conduite. Augmenter l'énergie si l'appareil le permet."], ["Accès", "Si ce n'est pas fait, obtenir un accès IV (intra-osseux après 2 échecs)."], ["Ensuite", "Reprise immédiate des compressions pendant 2 min."]]}, {"id": "fv3", "step": "C3", "title": "3e choc + adrénaline + amiodarone", "key": "Adrénaline 1 mg et amiodarone (Cordarone®) 300 mg IV", "note": "Après 2 min de RCP : rythme toujours choquable", "rows": [["Choc", "3e choc, énergie augmentée si possible."], ["Adrénaline", "1 mg IV, puis toutes les 4 min (un cycle de RCP sur deux)."], ["Amiodarone (Cordarone®)", "300 mg IV Direct."], ["Lidocaïne (alternative)", "**Lidocaïne 1,5 mg/kg (ou 100 mg)** IV, à la place de l'amiodarone.\n**Un seul antiarythmique** : ne pas associer (risque pro-arythmogène)."], ["Ensuite", "Reprise immédiate des compressions pendant 2 min.\nPendant ces 2 min, préparer les électrodes antéro-postérieures pour le choc suivant."]]}, {"id": "fv4", "step": "C4", "title": "4e choc : changer la position des électrodes", "key": "Électrodes antéro-postérieures, énergie augmentée", "note": "Après 2 min de RCP : rythme toujours choquable", "rows": [["FV réfractaire", "FV persistante après 3 chocs consécutifs, position antéro-latérale vérifiée."], ["Nouvelle position", "Électrodes antéro-postérieures : antérieure à gauche du sternum (en évitant le tissu mammaire), postérieure en regard, juste en dedans de l'omoplate gauche. Raser les zones si besoin.\nSchéma : points clés, Position des électrodes."], ["Énergie", "Augmenter l'énergie si l'appareil le permet."], ["Double défibrillation séquentielle", "Pas recommandée en routine. Peut être pratiquée par une équipe entraînée."], ["Causes", "Rechercher activement les causes réversibles (carte « Causes réversibles (4H 4T) »)."], ["Ensuite", "Reprise immédiate des compressions pendant 2 min."]]}, {"id": "fv5", "step": "C5", "title": "5e choc + amiodarone 150 mg", "key": "Amiodarone 150 mg IV. Adrénaline toutes les 4 min", "note": "Après 2 min de RCP : rythme toujours choquable", "rows": [["Choc", "5e choc."], ["Amiodarone (Cordarone®)", "150 mg IV Direct."], ["Lidocaïne (alternative)", "Si la lidocaïne a été choisie au 3e choc : **0,75 mg/kg (ou 50 mg)** IV. Ne pas l'associer à l'amiodarone."], ["Adrénaline", "1 mg IV si 4 min se sont écoulées depuis la dernière dose."], ["Ensuite", "Reprise immédiate des compressions pendant 2 min."]]}, {"id": "fv6", "step": "C6+", "title": "Chocs suivants", "key": "Choc, RCP 2 min, adrénaline toutes les 4 min", "note": "", "rows": [["Cycles", "Poursuivre : choc, RCP 2 min, adrénaline 1 mg toutes les 4 min tant que la réanimation se poursuit."], ["Causes", "Rechercher et traiter les causes réversibles (carte « Causes réversibles (4H 4T) »)."], ["Réanimation avancée", "ECPR et conditions d'arrêt : carte « Réanimation avancée et arrêt »."], ["Si le rythme change", "Rythme non choquable : choisir « Rythme non choquable » sous l'étape T0.\nRetour d'une circulation spontanée : carte « Postréanimation immédiate »."]]}, {"id": "nfv", "step": "NC", "title": "Adrénaline dès que possible", "key": "Adrénaline 1 mg dès que possible, puis toutes les 4 min. Chercher la cause", "note": "Pendant toute la réanimation", "rows": [["Adrénaline", "1 mg IV dès que possible, puis toutes les 4 min tant que la réanimation se poursuit."], ["RCP", "2 min de RCP entre deux évaluations du rythme.\nLimiter au maximum les pauses de RCP.\nChanger d'opérateur au mieux toutes les 2 min."], ["Asystolie", "Vérifier que le tracé est une vraie asystole : électrodes, gain, recherche d'ondes P."], ["Si un rythme choquable apparaît", "Choisir « Rythme choquable » sous l'étape T0."]]}, {"id": "cmn", "step": "1", "title": "Voies aériennes, ventilation, monitorage", "key": "Oxygène maximal. Intubation seulement par un opérateur très entraîné", "note": "Pendant l'analyse du rythme", "rows": [["Oxygène et ventilation", "Au BAVU avec une fraction inspirée la plus élevée possible.\nVentilation précoce et efficace.\nChaque insufflation dure 1 s, avec soulèvement visible du thorax."], ["Intubation", "Vidéolaryngoscope si disponible.\nMoins de 5s d'interruption des compressions (idéalement sans interruption).\nCapnographie en continu pour confirmer le tube."], ["Dispositif supraglottique", "Compressions continues possibles, **sauf en cas de fuite**."], ["Après sécurisation des voies aériennes", "Ventilation protectrice.\n10 insufflations par minute, sans interrompre les compressions.\nVentilateur si possible, en mode approprié : volume contrôlé, 6 à 8 mL/kg de poids idéal théorique, FiO₂ maximale, **fréquence 10/min**, PEEP 0 à 5 cmH₂O.\nSurveiller la pression de crête. Si le ventilateur est inefficace, repasser en ventilation manuelle."], ["Capnographie", "Confirme le tube et mesure la qualité de la RCP.\n**Objectif pendant les compressions : > 10 mmHg.** Une augmentation pendant la RCP est un bon facteur pronostique de RACS.\nUne chute brutale évoque une perte de débit.\nUne remontée brutale est un signe évocateur de RACS, mais ne pas arrêter les compressions sur ce seul signe.\n**Un CO₂ expiré bas ne doit pas à lui seul faire arrêter la réanimation.**"], ["Échographie", "Voir la carte « Échographie »."]]}, {"id": "echo", "step": "2", "title": "Échographie", "key": "10 s d'enregistrement, interprétation après coup", "note": "", "rows": [["Comment", "**Sous-xiphoïdienne. Enregistrer les images pendant 10 s au plus**, pendant l'analyse du rythme, puis les interpréter après coup.\nOn se concentre ainsi sur la qualité des images, pas sur l'interprétation.\nSe préparer pendant les compressions. Opérateur entraîné, sans prolonger les pauses."], ["Objectif", "Chercher des éléments qui font **poursuivre ou arrêter** la réanimation. L'absence de contractilité cardiaque n'est pas très sensible dans un arrêt non traumatique."], ["Pas d'activité cardiaque", "**On ne peut pas conclure.** Ne pas arrêter la réanimation sur ce seul signe."], ["Activité cardiaque, rythme non choquable", "**Facteur d'enthousiasme : poursuivre les manœuvres.** Une activité cardiaque sur un rythme non choquable est fortement associée à la survie à la sortie de l'hôpital."], ["Causes curables", "**Épanchement péricardique.**\n**Pneumothorax.**\n**Embolie pulmonaire** : une dilatation du VD seule n'est pas un signe d'embolie dans l'arrêt. Évocateurs : thrombus du VD, signes de phlébite, contexte et anamnèse."]]}, {"id": "cs", "step": "3", "title": "Causes réversibles (4H 4T)", "key": "À chercher et traiter sans attendre", "note": "Pas de retour de circulation", "rows": [["4H", "Hypoxie.\nHypovolémie.\nHypo ou hyperkaliémie et autres causes métaboliques.\nHypo ou hyperthermie."], ["4T", "Thrombose (coronaire ou pulmonaire).\nTamponnade.\nToxiques.\nPneumothorax suffocant."], ["Conduite", "Voir les situations particulières dans les points clés : embolie pulmonaire, troubles du potassium, toxiques, hypothermie, grossesse."]]}, {"id": "stop", "step": "4", "title": "Réanimation avancée et arrêt", "key": "ECPR chez des patients sélectionnés. L'arrêt se décide au cas par cas", "note": "", "rows": [["ECPR", "À envisager comme traitement de sauvetage chez des adultes sélectionnés, quand la RCP conventionnelle ne rétablit pas la circulation et si l'organisation le permet.\nCritères d'inclusion : voir les points clés, Filière ECMO thérapeutique (GHT).\n**Pré-alerter la filière ECMO et se préparer à intervenir dès que les critères sont réunis**, pour déclencher la procédure rapidement."], ["CO₂ expiré < 10 mmHg", "Associé à un mauvais pronostic après une RCP prolongée, **mais ne doit pas servir seul à prédire le décès ni à arrêter**."], ["RCP mécanique", "**Seulement si des compressions manuelles de qualité sont impossibles (coronarographie, mise en place d'une ECMO) ou dangereuses pour l'équipe (transport).** Équipe entraînée, sans retarder le premier choc, pauses minimales."], ["Arrêt de la réanimation", "Pas de règle unique. Tenir compte d'une cause réversible possible, des comorbidités et de la fragilité.\nÀ l'hôpital, les règles d'arrêt ne doivent pas être la seule stratégie. En préhospitalier, utiliser des règles validées localement."], ["Après thrombolyse", "**Embolie pulmonaire suspectée ou confirmée : poursuivre au moins 60 à 90 min avant d'arrêter.**"], ["Orientation", "Arrêt non traumatique de l'adulte : orientation vers un centre d'arrêt cardiaque, selon le protocole local."]]}]}, {"title": "Points clés à retenir", "sub": "À garder en tête pendant la prise en charge", "cards": [{"id": "elec", "step": "", "title": "Position des électrodes", "key": "Antéro-latérale au départ, antéro-postérieure après 3 chocs inefficaces", "note": "", "rows": [["Antéro-latérale (position de départ)", "Une électrode sous la clavicule droite, à droite du sternum.\nL'autre électrode à gauche, juste sous l'aisselle, sur la ligne axillaire moyenne."], ["Antéro-postérieure (après 3 chocs inefficaces)", "Électrode antérieure à gauche du sternum, en évitant le tissu mammaire.\nÉlectrode postérieure en regard, juste en dedans de l'omoplate gauche.\nRaser les zones si besoin."], ["Cas particuliers", "Stimulateur ou défibrillateur implanté : électrode à plus de 8 cm du boîtier, ou autre position.\nPatient en décubitus ventral : position alternative, par exemple biaxillaire."], ["Schéma", "(schéma : voir l'application) — Schéma de la position antéro-latérale (a) et antéro-postérieure (b) des électrodes, chez une femme et chez un homme"]]}, {"id": "ecmo", "step": "", "title": "Filière ECMO thérapeutique (GHT)", "key": "ACR réfractaire : moins de 65 ans, témoin, no-flow < 5 min, arrivée < 60 min", "note": "", "rows": [["Pré-alerte", "**Pré-alerter la filière ECMO** et se préparer à intervenir dès que les critères sont réunis, pour déclencher la procédure rapidement."], ["ACR réfractaires éligibles", "ACR non traumatique.\nACR en hypothermie accidentelle (< 32 °C).\nACR sur intoxication (médicamenteuse ou stupéfiant)."], ["Critères d'inclusion", "Âge < 65 ans.\nPas de comorbidité lourde (score de Charlson ≤ 2).\nACR devant témoin.\nNo-flow < 5 min.\nLow flow < 150 min à l'arrivée au déchocage.\nDélai entre la prise en charge par le SMUR et l'arrivée à l'hôpital < 60 min."], ["Rythme cardiaque", "Trouble du rythme ventriculaire choquable.\nAsystolie ou dissociation électro-mécanique, seulement dans le cadre d'une embolie pulmonaire thrombolysée, d'une hypothermie ou d'une intoxication."], ["Condition indispensable", "Massage cardiaque externe automatisé mis en place."], ["Hypothermie accidentelle", "ACR devant témoin, ou disparition du QRS à l'ECG vue par le médecin du SMUR."], ["Intoxication aiguë", "Ne pas tenir compte du rythme."], ["Source", "Protocole du GHT, filière « ECMO thérapeutique »."]]}, {"id": "post1", "step": "", "title": "Postréanimation immédiate", "key": "SpO₂ 94-98 %, PAM > 65, ECG à 8-10 min", "note": "", "rows": [["Oxygène et ventilation", "**SpO₂ 94 à 98 %**, PaCO₂ 35 à 45 mmHg."], ["Hémodynamique", "**PAM > 65 mmHg.**\nNoradrénaline si hypotension. **Pas d'adrénaline après le RACS.**"], ["ECG", "**ECG 12 dérivations à partir de 8 à 10 min** : juste après le RACS, trop de faux positifs.\nCoronarographie si sus-décalage du segment ST."], ["La suite", "Voir la carte « Postréanimation : la suite »."]]}, {"id": "post2", "step": "", "title": "Postréanimation : la suite", "key": "Éviter la fièvre. Pronostic pas avant 72 h", "note": "Situations particulières", "rows": [["Température", "**Patient comateux : prévenir la fièvre, cible ≤ 37,5 °C pendant 36 à 72 h.**\nPas de réchauffement actif d'un patient comateux entre 32 et 36 °C.\nPas de grand volume de soluté froid en préhospitalier.\nDispositif de refroidissement avec rétrocontrôle de la température."], ["Pronostic", "Examen neurologique quotidien. Évaluation formelle à partir de 72 h si le score moteur de Glasgow est < 6.\nMauvais pronostic probable si au moins 2 critères, sans confondant (sédatifs) : pupilles et cornées abolies à ≥ 72 h, potentiels N20 absents des deux côtés à ≥ 24 h, EEG très malin après 24 h, NSE > 60 µg/L à 48 et/ou 72 h, état myoclonique ≤ 72 h, lésions anoxiques diffuses au scanner ou à l'IRM."]]}, {"id": "hypo", "step": "", "title": "Hypothermie", "key": "Température centrale. Chocs limités sous 30 °C", "note": "", "rows": [["Mesure", "Température rectale ou, si disponible et patient intubé, œsophagienne."], ["Signes de vie", "Les rechercher jusqu'à 1 min, avec ECG et échographie en plus de l'examen clinique."], ["Sous 28 °C", "Différer la RCP si elle est trop dangereuse, ou RCP intermittente si la RCP continue est impossible."], ["Chocs et adrénaline", "**Après 3 chocs inefficaces, différer les chocs jusqu'à > 30 °C.**\nSous 30 °C : adrénaline 1 mg une seule fois, sauf ECLS imminente.\nEntre 30 et 35 °C : espacer les doses de 6 à 10 min."], ["ECLS", "À envisager d'emblée si CO₂ expiré < 10 mmHg ou PAS < 60 mmHg. Réchauffement par ECMO veino-artérielle. Si l'ECLS est inaccessible dans environ 6 h : réchauffement sans ECLS."]]}, {"id": "noy", "step": "", "title": "Noyade", "key": "5 insufflations à l'oxygène 100 % d'abord", "note": "", "rows": [["Début", "**5 insufflations avec oxygène 100 %, puis RCP standard.** Augmenter progressivement la pression d'insufflation pour limiter la distension gastrique."], ["Rachis", "**L'immobilisation du rachis ne doit pas retarder l'extraction de l'eau.**"], ["Si échec", "ECPR à envisager. Si hypothermie associée, suivre la conduite hypothermie."]]}, {"id": "trau", "step": "", "title": "Arrêt traumatique", "key": "Cause la plus urgente d'abord, pas d'algorithme séquentiel", "note": "", "rows": [["Priorités", "**Contrôle de l'hémorragie, voies aériennes, décompression thoracique, selon la cause la plus urgente.**"], ["Tamponnade", "**Thoracotomie urgente.**"], ["Échographie", "Peut aider à identifier les causes réversibles."]]}, {"id": "gro", "step": "", "title": "Grossesse", "key": "Déplacement utérin manuel. Hystérotomie de sauvetage à préparer tôt", "note": "", "rows": [["Période", "Grossesse et jusqu'à 6 semaines après l'accouchement."], ["Position", "**Déplacement utérin manuel vers la gauche**, plus pratique que l'inclinaison latérale."], ["Causes", "4H 4T, plus 4P : pré-éclampsie ou éclampsie, sepsis puerpéral, problème placentaire ou utérin, cardiomyopathie du péripartum."], ["Hystérotomie de sauvetage", "**À préparer tôt et à faire dès que possible sur place.** L'objectif de 5 minutes de 2021 n'est plus mis en avant, sans seuil chiffré en 2025."], ["Pratique", "Retirer le monitorage fœtal. Accès veineux ou intra-osseux au-dessus du diaphragme."]]}, {"id": "ana", "step": "", "title": "Anaphylaxie", "key": "Voir la fiche Anaphylaxie. Arrêt : réanimation standard", "note": "", "rows": [["Conduite", "Adrénaline IM dès la suspicion, selon la fiche Anaphylaxie du service.\nSi arrêt cardiaque : réanimation spécialisée standard, dont l'adrénaline IV."]]}, {"id": "ep", "step": "", "title": "Embolie pulmonaire", "key": "Thrombolyse si suspectée ou confirmée. RCP prolongée après", "note": "", "rows": [["Alteplase (Actilyse®)", "50 mg IV en bolus, avec ou sans 50 mg supplémentaires après 30 min."], ["Héparine non fractionnée", "80 UI/kg IV pendant le diagnostic, sauf saignement ou contre-indication."], ["Après thrombolyse", "**Poursuivre la RCP au moins 60 à 90 min.**"], ["Indices", "CO₂ expiré < 13 mmHg pendant une RCP de qualité : évocateur, non spécifique."], ["Autres", "Embolectomie chirurgicale ou thrombectomie percutanée si l'embolie est la cause connue et si les compétences existent. Remplissage prudent, jusqu'à 500 mL en 15 à 30 min. ECPR : débit adéquat dans les 60 min après le début de l'arrêt."]]}, {"id": "k", "step": "", "title": "Troubles du potassium", "key": "Hyperkaliémie : calcium d'abord. Hypokaliémie : KCl", "note": "", "rows": [["En cas d'ACR hyperkaliémique", "Chlorure de calcium 10 % : 10 mL IV, à répéter si l'arrêt est réfractaire.\nBicarbonate de sodium : 50 mmol, sur une voie séparée ou avec rinçage entre les deux."], ["Hyperkaliémie sévère hors arrêt (K⁺ ≥ 6,5 mmol/L)", "Chlorure de calcium 10 % : 10 mL IV, à répéter si besoin.\nInsuline rapide 10 UI + glucose 25 g IV. Si glycémie < 7 mmol/L avant le traitement, glucose 10 % à 50 mL/h pendant 5 h.\nSalbutamol 20 mg en nébulisation, en même temps.\n**Pas de bicarbonate en routine hors arrêt.** Dialyse si menaçant ou réfractaire."], ["Hypokaliémie, en arrêt", "KCl 20 mmol IV en 2 à 3 min, puis 10 mmol en 2 min. Cible 4 mmol/L. Corriger la magnésémie."]]}, {"id": "last", "step": "", "title": "Intoxication aux anesthésiques locaux", "key": "Émulsion lipidique 20 %. Adrénaline 1 µg/kg", "note": "", "rows": [["Conduite", "**Arrêter l'anesthésique local.** Hyperventiler en cas d'acidose métabolique."], ["Émulsion lipidique 20 % (Intralipide®)", "1,5 mL/kg IV en bolus sur 1 min, puis 0,25 mL/kg/min. Maximum cumulé 12 mL/kg."], ["Si pas de retour de circulation à 5 min", "Doubler le débit de perfusion et donner jusqu'à 2 bolus supplémentaires à 5 min d'intervalle."], ["Adrénaline", "1 µg/kg au lieu de 1 mg en bolus IV."], ["Autres", "Convulsions : benzodiazépines. Réanimation prolongée (plus d'1 h) et ECPR à envisager."]]}, {"id": "hyt", "step": "", "title": "Hyperthermie", "key": "Refroidir vite. Dantrolène si hyperthermie maligne", "note": "", "rows": [["Coup de chaleur", "Refroidir sous 39 °C, idéalement 38,0 à 38,5 °C, en environ 30 min. Immersion en eau froide : environ 0,2 à 0,35 °C/min, pendant environ 15 min."], ["Hyperthermie maligne", "**Arrêter les agents déclenchants.** Oxygène 100 %. Refroidissement actif.\nDantrolène (Dantrium®) 2,5 mg/kg IV, à poursuivre jusqu'à CO₂ expiré < 45 mmHg et température < 38,5 °C."], ["Hyponatrémie (Na⁺ ≤ 130)", "Sérum salé hypertonique, par exemple 100 mL de NaCl 3 % à 10 min d'intervalle, jusqu'à 3 doses."]]}, {"id": "ast", "step": "", "title": "Asthme sévère ou BPCO", "key": "Intubation précoce. Décompression de l'hyperinflation", "note": "", "rows": [["Conduite", "Oxygène 100 %. Rechercher un pneumothorax suffocant. **Intuber tôt (pressions d'insufflation élevées).**\n**Décompression manuelle de l'hyperinflation dynamique : déconnecter du ventilateur.**\nECPR à envisager si échec."]]}, {"id": "oth", "step": "", "title": "Autres contextes", "key": "Salle de coronarographie, chirurgie cardiaque", "note": "", "rows": [["Salle de coronarographie", "3 chocs successifs pour un rythme choquable. Stimulation temporaire à envisager pour une bradycardie extrême."], ["Chirurgie cardiaque", "Jusqu'à 3 chocs pour une FV ou TV sans pouls. Stimulation épicardique à la puissance maximale. Resternotomie dans les 5 min, jusqu'à 10 jours après l'opération. Adrénaline IV réduite à 0,05 à 0,1 mg."], ["Syndrome coronarien", "**Sus-décalage avec retour de circulation durable : coronarographie et angioplastie dans les 120 min.**"]]}]}], "doses": [["Rythme non choquable · dès que possible", "Adrénaline", "1 mg", "IV. Puis toutes les 4 min"], ["Rythme choquable · après le 3e choc", "Adrénaline", "1 mg", "IV. Puis toutes les 4 min"], ["Rythme choquable · après le 3e choc", "Amiodarone (Cordarone®)", "300 mg", "Puis 150 mg après le 5e choc · IV"], ["Embolie pulmonaire", "Alteplase (Actilyse®)", "50 mg en bolus", "avec ou sans 50 mg après 30 min · IV. RCP au moins 60 à 90 min après"], ["Embolie pulmonaire", "Héparine non fractionnée (Héparine Choay®)", "80 UI/kg", "IV, sauf saignement ou contre-indication"], ["Hyperkaliémie en arrêt", "Chlorure de calcium 10 %", "10 mL", "IV, à répéter si arrêt réfractaire"], ["Hyperkaliémie en arrêt", "Bicarbonate de sodium", "50 mmol", "IV, voie séparée ou rinçage après le calcium"], ["Hyperkaliémie sévère", "Insuline rapide (Actrapid®) + glucose", "10 UI + 25 g", "IV. Salbutamol 20 mg en nébulisation en même temps"], ["Hypokaliémie en arrêt", "Chlorure de potassium", "20 mmol", "Puis 10 mmol · IV en 2 à 3 min, puis en 2 min"], ["Anesthésique local", "Émulsion lipidique 20 % (Intralipide®)", "1,5 mL/kg", "Puis 0,25 mL/kg/min · Bolus IV sur 1 min. Maximum 12 mL/kg"], ["Anesthésique local", "Adrénaline", "1 µg/kg", "IV, à la place de 1 mg"], ["Hyperthermie maligne", "Dantrolène (Dantrium®)", "2,5 mg/kg", "IV"]], "dosesNote": "Doses en valeur fixe, ou en mg/kg."};
+
+function ApprBold({ text }) {
+  return String(text).split("\n").map((ln, i) => (
+    <span key={i} style={{ display:"block", marginTop: i ? 3 : 0 }}>
+      {ln.split(/(\*\*[^*]+\*\*)/g).map((p, j) => p.startsWith("**") ? <b key={j}>{p.slice(2, -2)}</b> : p)}
+    </span>
+  ));
+}
+
+function ApprAlgoSchema({ P, mono, disp, z }) {
+  const tone = {
+    blue:{ bg:P.blueSoft, bd:P.blue, tx:P.blueText },
+    rose:{ bg:P.roseSoft, bd:P.rose, tx:P.roseText },
+    amber:{ bg:P.amberSoft, bd:P.amber, tx:P.amberText },
+    green:{ bg:P.greenSoft, bd:P.green, tx:P.greenText },
+    slate:{ bg:P.surface, bd:P.border, tx:P.text },
+  };
+  const Nd = ({ t, title, lines = [] }) => {
+    const c = tone[t];
+    return (
+      <div style={{ background:c.bg, border:`1.5px solid ${c.bd}`, borderRadius:11, padding:`${7*z}px ${9*z}px`, color:P.text }}>
+        <b style={{ display:"block", fontSize:11*z, fontFamily:disp, color:c.tx, letterSpacing:"0.02em" }}>{title}</b>
+        {lines.map((l, i) => <span key={i} style={{ display:"block", fontSize:11.5*z, lineHeight:1.4, marginTop:2 }}>{l}</span>)}
+      </div>
+    );
+  };
+  const Ar = () => <div style={{ textAlign:"center", color:P.textSoft, fontSize:12*z, lineHeight:1 }}>▼</div>;
+  const Col = ({ children }) => <div style={{ display:"flex", flexDirection:"column", gap:5*z, minWidth:0 }}>{children}</div>;
+  const H = ({ c, children }) => <p style={{ margin:"0 0 2px", fontSize:10.5*z, fontWeight:800, letterSpacing:"0.1em", fontFamily:mono, color:c }}>{children}</p>;
+  return (
+    <div style={{ display:"flex", flexDirection:"column", gap:6*z }}>
+      <Nd t="blue" title="Inconscient, ne respire pas normalement" lines={["RCP 30:2 · défibrillateur · scope · renfort"]} />
+      <Nd t="blue" title="RCP DE QUALITÉ, PENDANT TOUT L'ARRÊT"
+        lines={["100-120/min, 5-6 cm, pauses < 5 s, relève /2 min", "O₂ maximal, capnographie", "Analyse du rythme toutes les 2 min", "Écho sous-xiphoïdienne : enregistrer 10 s"]} />
+      <Ar />
+      <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:8*z }}>
+        <Col>
+          <H c={P.roseText}>CHOQUABLE</H>
+          <Nd t="rose" title="FV / TV sans pouls" />
+          <Nd t="rose" title="CHOCS 1 ET 2" lines={["≥ 150 J biphasique, énergie ↑ si possible"]} />
+          <Nd t="slate" title="RCP 2 min" />
+          <Nd t="rose" title="CHOC 3 + MÉDICAMENTS" lines={["ADRÉ 1 mg IV", "Amiodarone 300 mg IV"]} />
+          <Nd t="slate" title="RCP 2 min" />
+          <Nd t="rose" title="CHOC 4" lines={["Électrodes antéro-postérieures, énergie ↑"]} />
+          <Nd t="slate" title="RCP 2 min" />
+          <Nd t="rose" title="CHOC 5 ET SUIVANTS" lines={["Amiodarone 150 mg IV", "puis choc /2 min et ADRÉ 1 mg /4 min"]} />
+        </Col>
+        <Col>
+          <H c={P.amberText}>NON CHOQUABLE</H>
+          <Nd t="amber" title="AESP / asystolie" />
+          <Nd t="amber" title="ADRÉNALINE" lines={["ADRÉ 1 mg IV dès que possible, puis /4 min", "Asystolie : vérifier le tracé.", "⇄ Rythme choquable : colonne de gauche."]} />
+          <Nd t="slate" title="CAUSES : 4H 4T" lines={["À chercher et traiter (voir le détail)", "EP : alteplase 50 mg bolus", "Hyperkaliémie : CaCl₂ 10 % 10 mL"]} />
+        </Col>
+      </div>
+      <Ar />
+      <Nd t="green" title="RETOUR DE CIRCULATION (RACS) : SUITE"
+        lines={["SpO₂ 94-98 %, PaCO₂ 35-45, PAM > 65. ECG 12 dérivations à partir de 8-10 min, coronarographie si sus-décalage.", "Noradrénaline si hypotension. Pas d'adrénaline après le RACS."]} />
+      <Nd t="slate" title="SANS RACS : ECPR (FILIÈRE ECMO DU GHT)"
+        lines={["< 65 ans, témoin, no-flow < 5 min, arrivée < 60 min, massage automatisé en place.", "Pré-alerter la filière dès que les critères sont réunis."]} />
+    </div>
+  );
+}
+
+function ApprendrePage({ onClose, P, mono, sans, disp }) {
+  const [scope, setScope] = useState("adulte");
+  const [tab, setTab] = useState("algo");
+  const [open, setOpen] = useState(null);
+  const [full, setFull] = useState(false);
+  const [zoom, setZoom] = useState(1);
+  const D = APPRENDRE_ADULTE;
+  const pill = (on, c) => ({ flex:1, fontFamily:sans, fontSize:11.5, fontWeight:700, borderRadius:10, padding:"8px 2px", cursor:"pointer",
+    border:`1.5px solid ${on ? c : P.border}`, background: on ? P.violetSoft : P.surface, color: on ? P.violetText : P.textMid });
+  const tabs = [["algo","Algorithme"],["etapes","Étapes"],["cles","Points clés"],["doses","Doses"]];
+  const Cards = ({ sec }) => (
+    <div style={{ display:"flex", flexDirection:"column", gap:7 }}>
+      {sec.cards.map(c => {
+        const o = open === c.id;
+        return (
+          <React.Fragment key={c.id}>
+            <div style={{ background:P.surface, border:`1.5px solid ${o ? P.violet : P.border}`, borderRadius:13, overflow:"hidden" }}>
+              <button onClick={() => setOpen(o ? null : c.id)}
+                style={{ width:"100%", display:"flex", gap:9, alignItems:"flex-start", textAlign:"left", background:"transparent", border:"none", padding:"10px 12px", cursor:"pointer", fontFamily:sans, color:P.text }}>
+                {c.step && <span style={{ fontFamily:mono, fontSize:10.5, fontWeight:800, background:P.violetSoft, color:P.violetText, borderRadius:6, padding:"3px 6px", flexShrink:0, marginTop:1 }}>{c.step}</span>}
+                <span style={{ flex:1, minWidth:0 }}>
+                  <b style={{ display:"block", fontSize:13.5, fontFamily:disp }}>{c.title}</b>
+                  <span style={{ display:"block", fontSize:12, color:P.textMid, marginTop:2, lineHeight:1.35 }}>{c.key}</span>
+                </span>
+                <span style={{ color:P.textSoft, fontSize:14, flexShrink:0 }}>{o ? "▴" : "▾"}</span>
+              </button>
+              {o && (
+                <div style={{ padding:"2px 12px 12px", display:"flex", flexDirection:"column", gap:9, borderTop:`1px solid ${P.borderSoft}` }}>
+                  {c.rows.map((r, i) => (
+                    <div key={i} style={{ marginTop: i ? 0 : 8 }}>
+                      <p style={{ margin:"0 0 2px", fontSize:10, fontWeight:800, fontFamily:mono, letterSpacing:"0.08em", textTransform:"uppercase", color:P.violetText }}>{r[0]}</p>
+                      <div style={{ fontSize:12.5, lineHeight:1.45, color:P.text }}><ApprBold text={r[1]} /></div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+            {c.note && (c.note === "Situations particulières"
+              ? <p style={{ margin:"10px 2px 2px", fontSize:10, fontWeight:700, color:P.textSoft, letterSpacing:"0.12em", textTransform:"uppercase", fontFamily:mono }}>{c.note}</p>
+              : <p style={{ margin:"0 0 0 12px", fontSize:11, color:P.textSoft, fontStyle:"italic" }}>↓ {c.note}</p>)}
+          </React.Fragment>
+        );
+      })}
+    </div>
+  );
+  return (
+    <div style={{ position:"fixed", inset:0, zIndex:60, background:P.bg, overflowY:"auto", fontFamily:sans }}>
+      <div style={{ position:"sticky", top:0, zIndex:2, display:"flex", alignItems:"center", gap:8, padding:"12px 14px", background:P.surface, borderBottom:`1px solid ${P.border}` }}>
+        <button onClick={onClose} style={{ background:P.surfaceAlt, border:`1px solid ${P.border}`, borderRadius:10, padding:"7px 11px", fontSize:12, fontWeight:700, color:P.textMid, cursor:"pointer", fontFamily:sans }}>‹ Retour</button>
+        <b style={{ flex:1, fontFamily:disp, fontSize:15, color:P.text }}>📚 Apprendre</b>
+      </div>
+      <div style={{ maxWidth:420, margin:"0 auto", padding:"12px 14px 40px", display:"flex", flexDirection:"column", gap:10 }}>
+        <div style={{ display:"flex", gap:6 }}>
+          <button onClick={() => setScope("adulte")} style={pill(scope === "adulte", P.violet)}>Adulte</button>
+          <button onClick={() => setScope("ped")} style={pill(scope === "ped", P.violet)}>Pédiatrique 🚧</button>
+          <button onClick={() => setScope("trauma")} style={pill(scope === "trauma", P.violet)}>Trauma 🚧</button>
+        </div>
+        {scope !== "adulte" ? (
+          <div style={{ background:P.amberSoft, border:`1.5px solid ${P.amber}`, borderRadius:14, padding:"22px 16px", textAlign:"center" }}>
+            <div style={{ fontSize:30 }}>🚧</div>
+            <b style={{ display:"block", fontSize:14.5, fontFamily:disp, color:P.amberText, marginTop:6 }}>En cours de développement</b>
+            <span style={{ fontSize:12.5, color:P.textMid }}>{scope === "ped" ? "L'algorithme pédiatrique" : "L'algorithme traumatique"} sera ajouté prochainement.</span>
+          </div>
+        ) : (<>
+          <div>
+            <p style={{ margin:0, fontSize:9.5, fontWeight:700, color:P.violetText, letterSpacing:"0.12em", textTransform:"uppercase", fontFamily:mono }}>Arrêt cardiaque · Adulte</p>
+            <p style={{ margin:"2px 0 0", fontSize:12, color:P.textSoft }}>Réanimation spécialisée · SAU / SMUR</p>
+          </div>
+          <div style={{ display:"flex", gap:5 }}>
+            {tabs.map(([id, lb]) => (
+              <button key={id} onClick={() => setTab(id)}
+                style={{ flex:1, fontFamily:sans, fontSize:11.5, fontWeight:700, borderRadius:10, padding:"8px 2px", cursor:"pointer",
+                  border:`1.5px solid ${tab === id ? P.blue : P.border}`, background: tab === id ? P.blueSoft : P.surface, color: tab === id ? P.blueText : P.textSoft }}>{lb}</button>
+            ))}
+          </div>
+          {tab === "algo" && (<>
+            <ApprAlgoSchema P={P} mono={mono} disp={disp} z={1} />
+            <button onClick={() => setFull(true)} style={{ background:P.violetSoft, border:`1.5px solid ${P.violet}`, color:P.violetText, borderRadius:12, padding:"10px", fontWeight:800, fontSize:12.5, cursor:"pointer", fontFamily:sans }}>🔍 Plein écran · zoom</button>
+          </>)}
+          {tab === "etapes" && <Cards sec={D.sections[0]} />}
+          {tab === "cles" && <Cards sec={D.sections[1]} />}
+          {tab === "doses" && (
+            <div style={{ display:"flex", flexDirection:"column", gap:7 }}>
+              {D.doses.map((r, i) => (
+                <div key={i} style={{ background:P.surface, border:`1px solid ${P.border}`, borderRadius:13, padding:"10px 12px" }}>
+                  <p style={{ margin:0, fontSize:10, fontWeight:700, fontFamily:mono, color:P.textSoft, textTransform:"uppercase", letterSpacing:"0.06em" }}>{r[0]}</p>
+                  <div style={{ display:"flex", alignItems:"baseline", justifyContent:"space-between", gap:10, marginTop:3 }}>
+                    <b style={{ fontSize:13.5, fontFamily:disp, color:P.text }}>{r[1]}</b>
+                    <b style={{ fontSize:14, fontFamily:mono, color:P.violetText, flexShrink:0 }}>{r[2]}</b>
+                  </div>
+                  {r[3] && <p style={{ margin:"3px 0 0", fontSize:12, color:P.textMid }}>{r[3]}</p>}
+                </div>
+              ))}
+              <p style={{ margin:"4px 2px 0", fontSize:11.5, color:P.textSoft }}>{D.dosesNote}</p>
+            </div>
+          )}
+          <p style={{ margin:"6px 0 0", fontSize:10.5, color:P.textSoft, textAlign:"center", fontFamily:mono }}>Source : fiche « Fiches thérapeutiques », application Aubagne</p>
+        </>)}
+      </div>
+      {full && (
+        <div style={{ position:"fixed", inset:0, zIndex:70, background:P.bg, display:"flex", flexDirection:"column", fontFamily:sans }}>
+          <div style={{ display:"flex", alignItems:"center", gap:8, padding:"10px 14px", background:P.surface, borderBottom:`1px solid ${P.border}` }}>
+            <button onClick={() => { setFull(false); setZoom(1); }} style={{ background:P.surfaceAlt, border:`1px solid ${P.border}`, borderRadius:10, padding:"7px 11px", fontSize:12, fontWeight:700, color:P.textMid, cursor:"pointer", fontFamily:sans }}>✕ Fermer</button>
+            <b style={{ flex:1, fontFamily:disp, fontSize:14, color:P.text }}>Algorithme ACR adulte</b>
+            <button aria-label="Réduire" onClick={() => setZoom(v => Math.max(0.8, +(v - 0.25).toFixed(2)))} style={{ width:36, height:34, borderRadius:9, border:`1px solid ${P.border}`, background:P.surface, color:P.text, fontSize:16, fontWeight:800, cursor:"pointer" }}>−</button>
+            <button aria-label="Agrandir" onClick={() => setZoom(v => Math.min(2.4, +(v + 0.25).toFixed(2)))} style={{ width:36, height:34, borderRadius:9, border:`1px solid ${P.border}`, background:P.surface, color:P.text, fontSize:16, fontWeight:800, cursor:"pointer" }}>+</button>
+          </div>
+          <div style={{ flex:1, overflow:"auto", padding:12, touchAction:"pan-x pan-y pinch-zoom" }}>
+            <div style={{ width:`${Math.max(100, zoom*100)}%`, minWidth: zoom > 1 ? `${zoom*340}px` : undefined }}>
+              <ApprAlgoSchema P={P} mono={mono} disp={disp} z={zoom} />
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function RappelDepart({ P, mono, sans, onFait, onSchema, onClose }) {
   const [phase, setPhase] = useState("full");
   const [w, setW] = useState(100);
@@ -13212,6 +13396,7 @@ function App() {
   const [archives, setArchives] = useState(() => loadArchives());
   const [viewArchive, setViewArchive] = useState(null); // snapshot consulté
   const [showArchives, setShowArchives] = useState(false);
+  const [showApprendre, setShowApprendre] = useState(false);
   const [archQ, setArchQ] = useState("");
   const [archF, setArchF] = useState("Tous");
   useEffect(() => { if (!module) setArchives(loadArchives()); }, [module]);
@@ -13601,6 +13786,20 @@ function App() {
         <DashboardView archives={archives} onClose={() => setShowDashboard(false)}
           P={P} mono={mono} sans={sans} disp={disp} fmtSec={fmtSec} />
       )}
+
+      {/* ── Tuile Apprendre (au-dessus de « Mon activité ») ── */}
+      <div style={{ width:"100%", maxWidth:380, marginTop:22 }}>
+        <button onClick={() => setShowApprendre(true)}
+          style={{ width:"100%", display:"flex", alignItems:"center", gap:12, textAlign:"left", background:P.violetSoft, border:`1.5px solid ${P.violet}`, borderRadius:14, padding:"12px 13px", cursor:"pointer", fontFamily:sans }}>
+          <span style={{ fontSize:26 }}>📚</span>
+          <span style={{ flex:1, minWidth:0 }}>
+            <b style={{ display:"block", fontSize:15, fontFamily:disp, color:P.violetText }}>Apprendre</b>
+            <span style={{ fontSize:12, color:P.textMid }}>Algorithme ACR adulte · points clés · doses</span>
+          </span>
+          <span style={{ fontSize:18, color:P.violetText, fontWeight:800 }}>›</span>
+        </button>
+      </div>
+      {showApprendre && <ApprendrePage onClose={() => setShowApprendre(false)} P={P} mono={mono} sans={sans} disp={disp} />}
 
       {archives.length > 0 && (() => {
         const nRacs = archives.filter(a => a.outcome === "RACS").length;
