@@ -4,7 +4,7 @@ import { createClient } from "@supabase/supabase-js";
 // ── Numéro de version — à incrémenter à chaque mise à jour déployée.
 // Permet de vérifier en un coup d'œil (Réglages) que tous les téléphones
 // de l'équipe tournent bien sur la même version après un déploiement.
-const APP_VERSION = "2026.08.15-128";
+const APP_VERSION = "2026.08.15-129";
 
 // ── Bandeau "Nouveautés" — indépendant d'APP_VERSION (qui change à chaque
 // correctif). Cette version-ci n'avance que lorsqu'il y a un vrai lot de
@@ -10798,100 +10798,149 @@ function ApprBold({ text }) {
   ));
 }
 
+// Couleurs de la page Apprendre : bandeaux francs (texte blanc), fonds teintés suivant le thème
+const APPR_TONE = {
+  top:   { h:"#741C14", soft:"#F6E1DE", bd:"#741C14" },
+  rose:  { h:"#A32E22", soft:"var(--acr-roseSoft)", bd:"#A32E22" },
+  blue:  { h:"#2F5DB8", soft:"var(--acr-blueSoft)", bd:"#2F5DB8" },
+  amber: { h:"#A65B22", soft:"var(--acr-amberSoft)", bd:"#A65B22" },
+  green: { h:"#3B7A41", soft:"var(--acr-greenSoft)", bd:"#3B7A41" },
+  slate: { h:"#4A5361", soft:"var(--acr-surfaceAlt)", bd:"#4A5361" },
+};
+const APPR_CARD_TONE = {
+  t0:"slate", fv1:"rose", fv2:"rose", fv3:"rose", fv4:"rose", fv5:"rose", fv6:"rose", nfv:"blue",
+  cmn:"amber", echo:"amber", cs:"amber", stop:"slate",
+  elec:"rose", ecmo:"rose", post1:"green", post2:"green",
+};
+
 function ApprAlgoSchema({ P, mono, disp, z }) {
-  const tone = {
-    blue:{ bg:P.blueSoft, bd:P.blue, tx:P.blueText },
-    rose:{ bg:P.roseSoft, bd:P.rose, tx:P.roseText },
-    amber:{ bg:P.amberSoft, bd:P.amber, tx:P.amberText },
-    green:{ bg:P.greenSoft, bd:P.green, tx:P.greenText },
-    slate:{ bg:P.surface, bd:P.border, tx:P.text },
-  };
-  const Nd = ({ t, title, lines = [] }) => {
-    const c = tone[t];
+  const Pill = ({ children }) => <span style={{ background:"#741C14", color:"#fff", borderRadius:99, padding:`1px ${8*z}px`, fontWeight:800 }}>{children}</span>;
+  const Box = ({ t, title, children }) => {
+    const c = APPR_TONE[t];
     return (
-      <div style={{ background:c.bg, border:`1.5px solid ${c.bd}`, borderRadius:11, padding:`${7*z}px ${9*z}px`, color:P.text }}>
-        <b style={{ display:"block", fontSize:11*z, fontFamily:disp, color:c.tx, letterSpacing:"0.02em" }}>{title}</b>
-        {lines.map((l, i) => <span key={i} style={{ display:"block", fontSize:11.5*z, lineHeight:1.4, marginTop:2 }}>{l}</span>)}
+      <div style={{ border:`2px solid ${c.bd}`, borderRadius:12*z, overflow:"hidden", background:c.soft }}>
+        <div style={{ background:c.h, color:"#fff", textAlign:"center", padding:`${5*z}px ${6*z}px`, fontSize:12*z, fontWeight:800, letterSpacing:"0.06em", fontFamily:disp }}>{title}</div>
+        <div style={{ padding:`${7*z}px ${9*z}px`, fontSize:12.5*z, lineHeight:1.45, color:P.text, display:"flex", flexDirection:"column", gap:3*z }}>{children}</div>
       </div>
     );
   };
-  const Ar = () => <div style={{ textAlign:"center", color:P.textSoft, fontSize:12*z, lineHeight:1 }}>▼</div>;
+  const Solid = ({ t, title, sub }) => (
+    <div style={{ background:APPR_TONE[t].h, color:"#fff", borderRadius:12*z, textAlign:"center", padding:`${8*z}px ${6*z}px`, fontFamily:disp }}>
+      <b style={{ display:"block", fontSize:14*z, letterSpacing:"0.05em" }}>{title}</b>
+      <span style={{ fontSize:12.5*z }}>{sub}</span>
+    </div>
+  );
+  const Ar = () => <div style={{ textAlign:"center", color:P.textMid, fontSize:18*z, lineHeight:1, fontWeight:800 }}>↓</div>;
+  const Rcp = () => <div style={{ textAlign:"center", color:"#A32E22", fontSize:13*z, fontWeight:800, fontFamily:disp }}>RCP 2 min ↓</div>;
   const Col = ({ children }) => <div style={{ display:"flex", flexDirection:"column", gap:5*z, minWidth:0 }}>{children}</div>;
-  const H = ({ c, children }) => <p style={{ margin:"0 0 2px", fontSize:10.5*z, fontWeight:800, letterSpacing:"0.1em", fontFamily:mono, color:c }}>{children}</p>;
   return (
     <div style={{ display:"flex", flexDirection:"column", gap:6*z }}>
-      <Nd t="blue" title="Inconscient, ne respire pas normalement" lines={["RCP 30:2 · défibrillateur · scope · renfort"]} />
-      <Nd t="blue" title="RCP DE QUALITÉ, PENDANT TOUT L'ARRÊT"
-        lines={["100-120/min, 5-6 cm, pauses < 5 s, relève /2 min", "O₂ maximal, capnographie", "Analyse du rythme toutes les 2 min", "Écho sous-xiphoïdienne : enregistrer 10 s"]} />
+      <div style={{ background:APPR_TONE.top.h, color:"#fff", borderRadius:12*z, textAlign:"center", padding:`${10*z}px ${8*z}px`, fontFamily:disp }}>
+        <b style={{ display:"block", fontSize:17*z }}>Inconscient, ne respire pas normalement</b>
+        <span style={{ fontSize:13.5*z }}>RCP 30:2 · défibrillateur · scope · renfort</span>
+      </div>
+      <Box t="slate" title="RCP DE QUALITÉ, PENDANT TOUT L'ARRÊT">
+        <span><b>100-120/min, 5-6 cm</b>, pauses &lt; 5 s, relève /2 min</span>
+        <span>O₂ maximal, capnographie</span>
+        <span>Écho sous-xiphoïdienne : enregistrer 10 s</span>
+      </Box>
       <Ar />
-      <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:8*z }}>
+      <div style={{ border:`2px solid ${P.textMid}`, borderRadius:12*z, textAlign:"center", padding:`${8*z}px`, fontSize:14*z, color:P.text, background:P.surface }}><b>Analyse du rythme</b> toutes les 2 min</div>
+      <Ar />
+      <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:8*z, alignItems:"start" }}>
         <Col>
-          <H c={P.roseText}>CHOQUABLE</H>
-          <Nd t="rose" title="FV / TV sans pouls" />
-          <Nd t="rose" title="CHOCS 1 ET 2" lines={["≥ 150 J biphasique, énergie ↑ si possible"]} />
-          <Nd t="slate" title="RCP 2 min" />
-          <Nd t="rose" title="CHOC 3 + MÉDICAMENTS" lines={["ADRÉ 1 mg IV", "Amiodarone 300 mg IV"]} />
-          <Nd t="slate" title="RCP 2 min" />
-          <Nd t="rose" title="CHOC 4" lines={["Électrodes antéro-postérieures, énergie ↑"]} />
-          <Nd t="slate" title="RCP 2 min" />
-          <Nd t="rose" title="CHOC 5 ET SUIVANTS" lines={["Amiodarone 150 mg IV", "puis choc /2 min et ADRÉ 1 mg /4 min"]} />
+          <Solid t="rose" title="CHOQUABLE" sub="FV / TV sans pouls" />
+          <Box t="rose" title="CHOCS 1 ET 2"><span><b>≥ 150 J</b> biphasique, énergie ↑ si possible</span></Box>
+          <Rcp />
+          <Box t="rose" title="CHOC 3 + MÉDICAMENTS"><span><Pill>ADRÉ 1 mg</Pill> IV</span><span><b>Amiodarone 300 mg</b> IV</span></Box>
+          <Rcp />
+          <Box t="rose" title="CHOC 4"><span>Électrodes <b>antéro-postérieures</b>, énergie ↑</span></Box>
+          <Rcp />
+          <Box t="rose" title="CHOC 5 ET SUIVANTS"><span><b>Amiodarone 150 mg</b> IV</span><span>puis choc /2 min et <Pill>ADRÉ 1 mg</Pill> /4 min</span></Box>
         </Col>
         <Col>
-          <H c={P.amberText}>NON CHOQUABLE</H>
-          <Nd t="amber" title="AESP / asystolie" />
-          <Nd t="amber" title="ADRÉNALINE" lines={["ADRÉ 1 mg IV dès que possible, puis /4 min", "Asystolie : vérifier le tracé.", "⇄ Rythme choquable : colonne de gauche."]} />
-          <Nd t="slate" title="CAUSES : 4H 4T" lines={["À chercher et traiter (voir le détail)", "EP : alteplase 50 mg bolus", "Hyperkaliémie : CaCl₂ 10 % 10 mL"]} />
+          <Solid t="blue" title="NON CHOQUABLE" sub="AESP / asystolie" />
+          <Box t="blue" title="ADRÉNALINE"><span><Pill>ADRÉ 1 mg</Pill> IV dès que possible, puis /4 min</span><span>Asystolie : vérifier le tracé.</span><span>⇄ Rythme choquable : colonne de gauche.</span></Box>
+          <Box t="amber" title="CAUSES : 4H 4T"><span>À chercher et traiter (voir le détail)</span><span><b>EP</b> : alteplase 50 mg bolus</span><span><b>Hyperkaliémie</b> : CaCl₂ 10 % 10 mL</span></Box>
         </Col>
       </div>
       <Ar />
-      <Nd t="green" title="RETOUR DE CIRCULATION (RACS) : SUITE"
-        lines={["SpO₂ 94-98 %, PaCO₂ 35-45, PAM > 65. ECG 12 dérivations à partir de 8-10 min, coronarographie si sus-décalage.", "Noradrénaline si hypotension. Pas d'adrénaline après le RACS."]} />
-      <Nd t="slate" title="SANS RACS : ECPR (FILIÈRE ECMO DU GHT)"
-        lines={["< 65 ans, témoin, no-flow < 5 min, arrivée < 60 min, massage automatisé en place.", "Pré-alerter la filière dès que les critères sont réunis."]} />
+      <Box t="green" title="RETOUR DE CIRCULATION (RACS) : SUITE">
+        <span><b>SpO₂ 94-98 %</b>, PaCO₂ 35-45, <b>PAM &gt; 65</b>. ECG 12 dérivations à partir de 8-10 min, coronarographie si sus-décalage.</span>
+        <span><b>Noradrénaline</b> si hypotension. Pas d'adrénaline après le RACS.</span>
+      </Box>
+      <Box t="slate" title="SANS RACS : ECPR (FILIÈRE ECMO DU GHT)">
+        <span>&lt; 65 ans, témoin, no-flow &lt; 5 min, arrivée &lt; 60 min, massage automatisé en place.</span>
+        <span>Pré-alerter la filière dès que les critères sont réunis.</span>
+      </Box>
     </div>
   );
 }
 
 function ApprendrePage({ onClose, P, mono, sans, disp }) {
   const [scope, setScope] = useState("adulte");
-  const [tab, setTab] = useState("algo");
+  const [view, setView] = useState("algo");
+  const [rhythm, setRhythm] = useState(null); // null | "fv" | "nfv"
   const [open, setOpen] = useState(null);
   const [full, setFull] = useState(false);
   const [zoom, setZoom] = useState(1);
   const D = APPRENDRE_ADULTE;
-  const pill = (on, c) => ({ flex:1, fontFamily:sans, fontSize:11.5, fontWeight:700, borderRadius:10, padding:"8px 2px", cursor:"pointer",
-    border:`1.5px solid ${on ? c : P.border}`, background: on ? P.violetSoft : P.surface, color: on ? P.violetText : P.textMid });
-  const tabs = [["algo","Algorithme"],["etapes","Étapes"],["cles","Points clés"],["doses","Doses"]];
-  const Cards = ({ sec }) => (
-    <div style={{ display:"flex", flexDirection:"column", gap:7 }}>
+  const scopeBtn = (on) => ({ flex:1, fontFamily:sans, fontSize:11.5, fontWeight:700, borderRadius:10, padding:"8px 2px", cursor:"pointer",
+    border:`1.5px solid ${on ? P.violet : P.border}`, background: on ? P.violetSoft : P.surface, color: on ? P.violetText : P.textMid });
+  const seg = (on) => ({ flex:1, fontFamily:disp, fontSize:17, fontWeight:800, borderRadius:14, padding:"13px 4px", cursor:"pointer",
+    border:`2px solid ${on ? "#2B3340" : P.border}`, background: on ? "linear-gradient(#4A5361,#2B3340)" : P.surface, color: on ? "#fff" : P.textMid });
+  const SecHead = ({ title, sub }) => (
+    <div style={{ background:"#202733", color:"#fff", margin:"14px -14px 2px", padding:"13px 16px" }}>
+      <b style={{ display:"block", fontSize:20, fontFamily:disp }}>{title}</b>
+      <span style={{ fontSize:14, color:"#C9D0DA" }}>{sub}</span>
+    </div>
+  );
+  const Pillnote = ({ text }) => (
+    <div style={{ display:"flex", flexDirection:"column", alignItems:"center" }}>
+      <div style={{ width:2, height:10, background:P.border }} />
+      <span style={{ background:P.surfaceAlt, border:`1px solid ${P.border}`, borderRadius:99, padding:"6px 16px", fontSize:13.5, fontWeight:700, color:P.text, fontFamily:disp }}>{text}</span>
+      <div style={{ width:2, height:10, background:P.border }} />
+    </div>
+  );
+  const CardX = ({ c }) => {
+    const tone = APPR_TONE[APPR_CARD_TONE[c.id] || "slate"];
+    const o = open === c.id;
+    return (
+      <div style={{ border:`2px solid ${tone.bd}`, borderRadius:16, overflow:"hidden", background:P.surface }}>
+        <button onClick={() => setOpen(o ? null : c.id)}
+          style={{ width:"100%", display:"flex", gap:12, alignItems:"center", textAlign:"left", background:tone.soft, border:"none", padding:"13px 14px", cursor:"pointer", fontFamily:sans, color:P.text }}>
+          {c.step && <span style={{ width:46, height:46, borderRadius:99, background:tone.h, color:"#fff", display:"flex", alignItems:"center", justifyContent:"center", fontWeight:800, fontSize: c.step.length > 2 ? 13 : 17, flexShrink:0, fontFamily:disp }}>{c.step}</span>}
+          <span style={{ flex:1, minWidth:0 }}>
+            <b style={{ display:"block", fontSize:17, fontFamily:disp, color: tone.h === "#4A5361" ? P.text : tone.h, lineHeight:1.2 }}>{c.title}</b>
+            <span style={{ display:"block", fontSize:14, marginTop:3, lineHeight:1.35, color:P.text }}>{c.key}</span>
+          </span>
+          <span style={{ fontSize:18, fontWeight:800, flexShrink:0 }}>{o ? "⌃" : "⌄"}</span>
+        </button>
+        {o && (
+          <div style={{ background:P.surface }}>
+            {c.rows.map((r, i) => (
+              <div key={i} style={{ padding:"13px 16px", borderTop: i ? `1px solid ${P.border}` : "none" }}>
+                <p style={{ margin:"0 0 3px", fontSize:15, fontWeight:800, color:P.textMid, fontFamily:disp }}>{r[0]}</p>
+                <div style={{ fontSize:14.5, lineHeight:1.5, color:P.text }}><ApprBold text={r[1]} /></div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    );
+  };
+  const visible = (c) => !(c.id.startsWith("fv") && rhythm !== "fv") && !(c.id === "nfv" && rhythm !== "nfv");
+  const Cards = ({ sec, branch }) => (
+    <div style={{ display:"flex", flexDirection:"column", gap:10, marginTop:10 }}>
       {sec.cards.map(c => {
-        const o = open === c.id;
+        const vis = branch ? visible(c) : true;
+        const showNote = c.note && (vis || (branch && c.id === "nfv"));
         return (
           <React.Fragment key={c.id}>
-            <div style={{ background:P.surface, border:`1.5px solid ${o ? P.violet : P.border}`, borderRadius:13, overflow:"hidden" }}>
-              <button onClick={() => setOpen(o ? null : c.id)}
-                style={{ width:"100%", display:"flex", gap:9, alignItems:"flex-start", textAlign:"left", background:"transparent", border:"none", padding:"10px 12px", cursor:"pointer", fontFamily:sans, color:P.text }}>
-                {c.step && <span style={{ fontFamily:mono, fontSize:10.5, fontWeight:800, background:P.violetSoft, color:P.violetText, borderRadius:6, padding:"3px 6px", flexShrink:0, marginTop:1 }}>{c.step}</span>}
-                <span style={{ flex:1, minWidth:0 }}>
-                  <b style={{ display:"block", fontSize:13.5, fontFamily:disp }}>{c.title}</b>
-                  <span style={{ display:"block", fontSize:12, color:P.textMid, marginTop:2, lineHeight:1.35 }}>{c.key}</span>
-                </span>
-                <span style={{ color:P.textSoft, fontSize:14, flexShrink:0 }}>{o ? "▴" : "▾"}</span>
-              </button>
-              {o && (
-                <div style={{ padding:"2px 12px 12px", display:"flex", flexDirection:"column", gap:9, borderTop:`1px solid ${P.borderSoft}` }}>
-                  {c.rows.map((r, i) => (
-                    <div key={i} style={{ marginTop: i ? 0 : 8 }}>
-                      <p style={{ margin:"0 0 2px", fontSize:10, fontWeight:800, fontFamily:mono, letterSpacing:"0.08em", textTransform:"uppercase", color:P.violetText }}>{r[0]}</p>
-                      <div style={{ fontSize:12.5, lineHeight:1.45, color:P.text }}><ApprBold text={r[1]} /></div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-            {c.note && (c.note === "Situations particulières"
-              ? <p style={{ margin:"10px 2px 2px", fontSize:10, fontWeight:700, color:P.textSoft, letterSpacing:"0.12em", textTransform:"uppercase", fontFamily:mono }}>{c.note}</p>
-              : <p style={{ margin:"0 0 0 12px", fontSize:11, color:P.textSoft, fontStyle:"italic" }}>↓ {c.note}</p>)}
+            {vis && <CardX c={c} />}
+            {showNote && (c.note === "Situations particulières"
+              ? <div style={{ textAlign:"center", margin:"6px 0" }}><span style={{ border:`2px dashed ${P.amber}`, borderRadius:99, padding:"7px 18px", fontSize:14, fontWeight:800, color:P.amberText, fontFamily:disp }}>{c.note}</span></div>
+              : <Pillnote text={c.note} />)}
           </React.Fragment>
         );
       })}
@@ -10903,11 +10952,11 @@ function ApprendrePage({ onClose, P, mono, sans, disp }) {
         <button onClick={onClose} style={{ background:P.surfaceAlt, border:`1px solid ${P.border}`, borderRadius:10, padding:"7px 11px", fontSize:12, fontWeight:700, color:P.textMid, cursor:"pointer", fontFamily:sans }}>‹ Retour</button>
         <b style={{ flex:1, fontFamily:disp, fontSize:15, color:P.text }}>📚 Apprendre</b>
       </div>
-      <div style={{ maxWidth:420, margin:"0 auto", padding:"12px 14px 40px", display:"flex", flexDirection:"column", gap:10 }}>
+      <div style={{ maxWidth:420, margin:"0 auto", padding:"12px 14px 40px", display:"flex", flexDirection:"column", gap:10, overflowX:"hidden" }}>
         <div style={{ display:"flex", gap:6 }}>
-          <button onClick={() => setScope("adulte")} style={pill(scope === "adulte", P.violet)}>Adulte</button>
-          <button onClick={() => setScope("ped")} style={pill(scope === "ped", P.violet)}>Pédiatrique 🚧</button>
-          <button onClick={() => setScope("trauma")} style={pill(scope === "trauma", P.violet)}>Trauma 🚧</button>
+          <button onClick={() => setScope("adulte")} style={scopeBtn(scope === "adulte")}>Adulte</button>
+          <button onClick={() => setScope("ped")} style={scopeBtn(scope === "ped")}>Pédiatrique 🚧</button>
+          <button onClick={() => setScope("trauma")} style={scopeBtn(scope === "trauma")}>Trauma 🚧</button>
         </div>
         {scope !== "adulte" ? (
           <div style={{ background:P.amberSoft, border:`1.5px solid ${P.amber}`, borderRadius:14, padding:"22px 16px", textAlign:"center" }}>
@@ -10916,38 +10965,57 @@ function ApprendrePage({ onClose, P, mono, sans, disp }) {
             <span style={{ fontSize:12.5, color:P.textMid }}>{scope === "ped" ? "L'algorithme pédiatrique" : "L'algorithme traumatique"} sera ajouté prochainement.</span>
           </div>
         ) : (<>
-          <div>
-            <p style={{ margin:0, fontSize:9.5, fontWeight:700, color:P.violetText, letterSpacing:"0.12em", textTransform:"uppercase", fontFamily:mono }}>Arrêt cardiaque · Adulte</p>
-            <p style={{ margin:"2px 0 0", fontSize:12, color:P.textSoft }}>Réanimation spécialisée · SAU / SMUR</p>
+          <div style={{ display:"flex", gap:10 }}>
+            <button onClick={() => setView("algo")} style={seg(view === "algo")}>Algorithme</button>
+            <button onClick={() => setView("detail")} style={seg(view === "detail")}>Détail</button>
           </div>
-          <div style={{ display:"flex", gap:5 }}>
-            {tabs.map(([id, lb]) => (
-              <button key={id} onClick={() => setTab(id)}
-                style={{ flex:1, fontFamily:sans, fontSize:11.5, fontWeight:700, borderRadius:10, padding:"8px 2px", cursor:"pointer",
-                  border:`1.5px solid ${tab === id ? P.blue : P.border}`, background: tab === id ? P.blueSoft : P.surface, color: tab === id ? P.blueText : P.textSoft }}>{lb}</button>
-            ))}
-          </div>
-          {tab === "algo" && (<>
+          {view === "algo" && (<>
             <ApprAlgoSchema P={P} mono={mono} disp={disp} z={1} />
             <button onClick={() => setFull(true)} style={{ background:P.violetSoft, border:`1.5px solid ${P.violet}`, color:P.violetText, borderRadius:12, padding:"10px", fontWeight:800, fontSize:12.5, cursor:"pointer", fontFamily:sans }}>🔍 Plein écran · zoom</button>
+            <div style={{ background:P.surfaceAlt, borderRadius:14, padding:"14px 16px", fontSize:14, color:P.text }}><b>Aide à la décision.</b> Les protocoles du service prévalent.</div>
           </>)}
-          {tab === "etapes" && <Cards sec={D.sections[0]} />}
-          {tab === "cles" && <Cards sec={D.sections[1]} />}
-          {tab === "doses" && (
-            <div style={{ display:"flex", flexDirection:"column", gap:7 }}>
+          {view === "detail" && (<>
+            <div style={{ background:"var(--acr-roseSoft)", border:"2px solid #A32E22", borderRadius:16, padding:"14px 16px" }}>
+              <p style={{ margin:"0 0 6px", fontSize:13, fontWeight:800, letterSpacing:"0.08em", textTransform:"uppercase", color:P.text, fontFamily:disp }}>À retenir dès T0</p>
+              <div style={{ fontSize:16, fontWeight:800, lineHeight:1.4, color:"#741C14" }}>
+                <span style={{ display:"block" }}>1. Compressions de qualité, interruptions les plus courtes possible.</span>
+                <span style={{ display:"block", marginTop:4 }}>2. Choc dès que possible si rythme choquable.</span>
+                <span style={{ display:"block", marginTop:4 }}>3. Adrénaline 1 mg : dès que possible si non choquable, après le 3e choc si choquable.</span>
+              </div>
+              <p style={{ margin:"6px 0 0", fontSize:14, color:P.text }}>Chercher et traiter les causes réversibles.</p>
+            </div>
+            <SecHead title="Algorithme" sub="Que faire, dans l'ordre" />
+            {(() => {
+              const [t0, ...rest] = D.sections[0].cards;
+              return (<>
+                <div style={{ marginTop:10 }}><CardX c={t0} /></div>
+                <div style={{ display:"flex", gap:10, marginTop:2 }}>
+                  <button onClick={() => setRhythm("fv")} style={{ flex:1, textAlign:"left", background:P.surface, border:`2.5px solid ${rhythm === "fv" ? "#A32E22" : "#A32E22"}`, boxShadow: rhythm === "fv" ? "0 0 0 3px rgba(163,46,34,0.25)" : "none", borderRadius:14, padding:"14px 12px", cursor:"pointer", fontFamily:sans }}>
+                    <b style={{ display:"block", fontSize:17, fontFamily:disp, color:"#A32E22" }}>Rythme choquable</b><span style={{ fontSize:13.5, color:P.text }}>FV ou TV sans pouls</span></button>
+                  <button onClick={() => setRhythm("nfv")} style={{ flex:1, textAlign:"left", background:P.surface, border:"2.5px solid #2F5DB8", boxShadow: rhythm === "nfv" ? "0 0 0 3px rgba(47,93,184,0.25)" : "none", borderRadius:14, padding:"14px 12px", cursor:"pointer", fontFamily:sans }}>
+                    <b style={{ display:"block", fontSize:17, fontFamily:disp, color:"#2F5DB8" }}>Rythme non choquable</b><span style={{ fontSize:13.5, color:P.text }}>Activité électrique sans pouls ou asystolie</span></button>
+                </div>
+                {!rhythm && <p style={{ margin:"0 2px", fontSize:14, color:P.textMid }}>Choisir le rythme pour afficher la suite de l'algorithme.</p>}
+                <Cards sec={{ cards: rest }} branch />
+              </>);
+            })()}
+            <SecHead title="Points clés à retenir" sub="À garder en tête pendant la prise en charge" />
+            <Cards sec={D.sections[1]} />
+            <SecHead title="Doses" sub="Récapitulatif" />
+            <div style={{ display:"flex", flexDirection:"column", gap:8, marginTop:10 }}>
               {D.doses.map((r, i) => (
-                <div key={i} style={{ background:P.surface, border:`1px solid ${P.border}`, borderRadius:13, padding:"10px 12px" }}>
-                  <p style={{ margin:0, fontSize:10, fontWeight:700, fontFamily:mono, color:P.textSoft, textTransform:"uppercase", letterSpacing:"0.06em" }}>{r[0]}</p>
+                <div key={i} style={{ background:P.surface, border:`1.5px solid ${P.border}`, borderRadius:14, padding:"11px 14px" }}>
+                  <p style={{ margin:0, fontSize:11, fontWeight:700, fontFamily:mono, color:P.textSoft, textTransform:"uppercase", letterSpacing:"0.06em" }}>{r[0]}</p>
                   <div style={{ display:"flex", alignItems:"baseline", justifyContent:"space-between", gap:10, marginTop:3 }}>
-                    <b style={{ fontSize:13.5, fontFamily:disp, color:P.text }}>{r[1]}</b>
-                    <b style={{ fontSize:14, fontFamily:mono, color:P.violetText, flexShrink:0 }}>{r[2]}</b>
+                    <b style={{ fontSize:15, fontFamily:disp, color:P.text }}>{r[1]}</b>
+                    <b style={{ fontSize:15, fontFamily:mono, color:"#A32E22", flexShrink:0 }}>{r[2]}</b>
                   </div>
-                  {r[3] && <p style={{ margin:"3px 0 0", fontSize:12, color:P.textMid }}>{r[3]}</p>}
+                  {r[3] && <p style={{ margin:"3px 0 0", fontSize:13, color:P.textMid }}>{r[3]}</p>}
                 </div>
               ))}
-              <p style={{ margin:"4px 2px 0", fontSize:11.5, color:P.textSoft }}>{D.dosesNote}</p>
+              <p style={{ margin:"2px 2px 0", fontSize:12.5, color:P.textSoft }}>{D.dosesNote}</p>
             </div>
-          )}
+          </>)}
           <p style={{ margin:"6px 0 0", fontSize:10.5, color:P.textSoft, textAlign:"center", fontFamily:mono }}>Source : fiche « Fiches thérapeutiques », application Aubagne</p>
         </>)}
       </div>
